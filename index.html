@@ -20,6 +20,26 @@
             color: black;
         }
 
+        .logo {
+            position: absolute;
+            top: 25px;
+            right: 35px;
+            width: 150px;
+            height: auto;
+            mix-blend-mode: multiply;
+        }
+        .container {
+            width: 100%;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .heading {
+            font-size: clamp(35px, 6vw, 65px);
+            margin-bottom: 35px;
+            color: #A50025;
+        }
+
         .countdown {
             display: flex;
             justify-content: center;
@@ -60,6 +80,8 @@
 
 <body>
 
+    <img src="logo.png" alt="Wedding Logo" class="logo">
+    
     <div class="countdown">
         <div class="unit">
             <div class="number" id="days">0</div>
