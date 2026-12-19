@@ -18,6 +18,143 @@
             background-color: #F8F1E7;
             color: #A50025;
         }
+        #intro {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background-color: #F8F1E7;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    transition: opacity 1s ease 1s,
+                visibility 0s 2s;
+}
+
+        
+.seal {
+    position: relative;
+    width: 150px;
+    height: 150px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    filter: drop-shadow(2px 8px 8px #57302055);
+}
+
+.seal-half {
+    position: absolute;
+    inset: 0;
+    border-radius: 45% 49% 43% 47%;
+    background: radial-gradient(
+        circle at 36% 28%,
+        #bd3750,
+        #A50025 50%,
+        #650017
+    );
+    box-shadow:
+        inset 2px 3px 5px #e4778190,
+        inset -3px -5px 6px #490014;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    transition: transform 1.2s ease,
+                opacity 1.2s ease;
+}
+
+/* INNER WAX SEAL BORDER */
+
+.seal-half::before {
+    content: "";
+    position: absolute;
+    inset: 15px;
+    border: 2px solid #c66c7b;
+    border-radius: 50%;
+    box-shadow: inset 0 0 5px #510015;
+}
+
+/* HEART OR MONOGRAM */
+
+.monogram {
+    font-family: 'Great Vibes', cursive;
+    font-size: 60px;
+    color: #e3a4ab;
+    text-shadow: 1px 2px #61001a;
+}
+
+/* LEFT HALF OF SEAL */
+
+.seal-left {
+    clip-path: polygon(
+        0 0,
+        52% 0,
+        46% 25%,
+        55% 42%,
+        44% 65%,
+        51% 81%,
+        46% 100%,
+        0 100%
+    );
+}
+
+/* RIGHT HALF OF SEAL */
+
+.seal-right {
+    clip-path: polygon(
+        52% 0,
+        100% 0,
+        100% 100%,
+        46% 100%,
+        51% 81%,
+        44% 65%,
+        55% 42%,
+        46% 25%
+    );
+}
+
+/* SEAL BREAKING ANIMATION */
+
+#intro.opened .seal-left {
+    transform: translate(-110px, 120px)
+               rotate(-35deg);
+    opacity: 0;
+}
+
+#intro.opened .seal-right {
+    transform: translate(110px, 120px)
+               rotate(35deg);
+    opacity: 0;
+}
+
+/* REVEAL COUNTDOWN */
+
+#intro.opened {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+/* INTRO TEXT */
+
+.sealed-text {
+    font-size: 42px;
+    margin-top: 30px;
+    color: #A50025;
+}
+
+.tap-text {
+    font-family: Arial, sans-serif;
+    font-size: 10px;
+    letter-spacing: 4px;
+    margin-top: 12px;
+    color: #A50025;
+}
+
 
         .logo {
             display: block;
@@ -100,6 +237,34 @@
 
 <body>
 
+<!-- WAX SEAL OPENING SCREEN -->
+
+<div id="intro">
+
+    <button class="seal"
+            onclick="openInvitation()"
+            aria-label="Open wedding invitation">
+
+        <span class="seal-half seal-left">
+            <span class="monogram">♡</span>
+        </span>
+
+        <span class="seal-half seal-right">
+            <span class="monogram">♡</span>
+        </span>
+
+    </button>
+
+    <div class="sealed-text">
+        Sealed with love
+    </div>
+
+    <div class="tap-text">
+        TAP TO OPEN
+    </div>
+
+</div>
+
     <div class="container">
 
         <!-- Logo at top centre -->
@@ -139,6 +304,11 @@
     </div>
 
     <script>
+        
+function openInvitation() {
+    document.getElementById("intro")
+        .classList.add("opened");
+}
         const targetDate = new Date(2027, 1, 15, 0, 0, 0);
 
         function updateCountdown() {
