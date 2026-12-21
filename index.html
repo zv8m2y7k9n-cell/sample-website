@@ -7,6 +7,7 @@
     <title>Countdown</title>
 
     <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet">
+    <link rel="preload" as="image" href="curtain-velvet.webp" type="image/webp">
     <style>
         body {
             margin: 0;
@@ -34,59 +35,68 @@
 
         
 
-/* CURTAIN OPENING SCREEN */
-
+/* REAL VELVET CURTAIN ENTRANCE */
 #curtain-intro {
     position: fixed;
     inset: 0;
     z-index: 9999;
     overflow: hidden;
+    isolation: isolate;
 }
 
-/* VELVET CURTAIN DESIGN */
-
+/* Image-based fallback, also visible while the animation texture loads. */
 .curtain {
     position: absolute;
-    top: 0;
-    bottom: 0;
+    inset: 0 auto 0 0;
     width: 50.2%;
-
-    background: repeating-linear-gradient(
-        90deg,
-        #490010 0%,
-        #79001b 5%,
-        #ac1738 10%,
-        #8e0021 15%,
-        #490010 20%
-    );
-
-    box-shadow: 0 0 20px #29000b88;
-    border-bottom: 5px solid #B99A58;
-
-    transition: transform 2.2s
-        cubic-bezier(.55,.05,.25,1);
-}
-
-.curtain-left {
-    left: 0;
+    background: #760019 url("curtain-velvet.webp") center / 100% 100% no-repeat;
+    clip-path: polygon(0 0, 100% 0, 100% 10%, 100% 24%, 100% 40%,
+                       100% 52%, 100% 58%, 100% 63%, 100% 78%, 100% 100%, 0 100%);
+    transition: clip-path 2.65s cubic-bezier(.33,.02,.23,1);
 }
 
 .curtain-right {
+    left: auto;
     right: 0;
+    transform: scaleX(-1);
 }
 
-/* OPENING ANIMATION */
-
-#curtain-intro.opened .curtain-left {
-    transform: translateX(-101%);
+#curtain-intro.opened .curtain {
+    clip-path: polygon(0 0, 34% 0, 34% 10%, 28% 24%, 18% 40%,
+                       8.4% 52%, 6.6% 58%, 8.2% 63%, 16.8% 78%, 23% 100%, 0 100%);
 }
 
-#curtain-intro.opened .curtain-right {
-    transform: translateX(101%);
+.curtain-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+#curtain-intro.is-animated .curtain {
+    visibility: hidden;
+}
+
+#curtain-intro.is-animated .curtain-canvas {
+    visibility: visible;
 }
 
 #curtain-intro.opened {
     pointer-events: none;
+}
+
+/* Keep the finished side drapes in the background, not over the countdown. */
+#curtain-intro.settled {
+    z-index: 0;
+}
+
+@media (max-width: 600px) {
+    #curtain-intro.opened .curtain {
+        clip-path: polygon(0 0, 24% 0, 24% 10%, 20% 24%, 13% 40%,
+                           6% 52%, 5% 58%, 6% 63%, 12% 78%, 16% 100%, 0 100%);
+    }
 }
 
 /* INTRO TEXT */
@@ -125,6 +135,16 @@
 
 #curtain-intro.opened .curtain-text {
     opacity: 0;
+    pointer-events: none;
+}
+
+.curtain-text[hidden] {
+    display: none;
+}
+
+.curtain-text:focus-visible .curtain-tap {
+    outline: 2px solid #F8F1E7;
+    outline-offset: 4px;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -172,6 +192,8 @@
     mix-blend-mode: multiply;
         }
         .container {
+            position: relative;
+            z-index: 1;
             width: 100%;
     min-height: 100vh;
     padding: 25px 15px;
@@ -252,6 +274,8 @@
 
     <div class="curtain curtain-right"></div>
 
+    <canvas id="curtain-canvas" class="curtain-canvas" aria-hidden="true"></canvas>
+
     <button class="curtain-text"
             onclick="openCurtains()">
 
@@ -310,16 +334,195 @@
     <script>
         
 
+/* Draw the real velvet texture as a flexible fabric mesh.
+ * The horizontal strips contract around the tieback at different speeds,
+ * rather than translating two rigid rectangles off the screen.
+ */
+const curtainIntro = document.getElementById("curtain-intro");
+const curtainCanvas = document.getElementById("curtain-canvas");
+const curtainButton = curtainIntro.querySelector(".curtain-text");
+const curtainContext = curtainCanvas.getContext && curtainCanvas.getContext("2d");
+const curtainTexture = new Image();
+const curtainDuration = 2650;
+let curtainProgress = 0;
+let curtainStarted = false;
+let curtainTextureReady = false;
+let curtainWidth = 0;
+let curtainHeight = 0;
+let curtainPixelRatio = 1;
+
+const clamp01 = (n) => Math.max(0, Math.min(1, n));
+const smooth = (n) => n * n * (3 - 2 * n);
+const drapeProfile = [
+    [0, .17], [.10, .17], [.24, .14], [.40, .09],
+    [.52, .042], [.58, .033], [.63, .041], [.78, .084], [1, .115]
+];
+
+// Interpolate the silhouette continuously so the fabric gathers in soft curves.
+function openDrapeWidth(t) {
+    const profile = drapeProfile;
+    let i = 0;
+    while (i < profile.length - 2 && t > profile[i + 1][0]) i++;
+    const a = profile[i], b = profile[i + 1];
+    const before = profile[Math.max(0, i - 1)];
+    const after = profile[Math.min(profile.length - 1, i + 2)];
+    const f = clamp01((t - a[0]) / (b[0] - a[0]));
+    const span = b[0] - a[0];
+    const m0 = (b[1] - before[1]) / (b[0] - before[0]);
+    const m1 = (after[1] - a[1]) / (after[0] - a[0]);
+    const v = (2*f*f*f - 3*f*f + 1) * a[1] +
+              (f*f*f - 2*f*f + f) * span * m0 +
+              (-2*f*f*f + 3*f*f) * b[1] +
+              (f*f*f - f*f) * span * m1;
+    const mobileScale = curtainWidth <= 600 ? .72 : 1;
+    return Math.max(10, v * curtainWidth * mobileScale);
+}
+
+function curtainEdge(y, progress, right) {
+    const t = clamp01(y / curtainHeight);
+    const pullDelay = .16 * Math.abs(t - .58) + (right ? .035 : 0);
+    const local = smooth(clamp01((progress - pullDelay) / (1 - pullDelay)));
+    const closed = curtainWidth * .502;
+    // A small travelling ripple softens the motion as the heavy velvet settles.
+    const ripple = Math.sin(t * 12 - progress * 9 + (right ? .8 : 0)) *
+        Math.pow(Math.sin(progress * Math.PI), 2) * Math.min(6, curtainWidth * .006);
+    return Math.max(1, closed + (openDrapeWidth(t) - closed) * local + ripple);
+}
+
+function drawTieback(ctx, right, progress) {
+    const alpha = smooth(clamp01((progress - .73) / .27));
+    if (alpha === 0) return;
+    const y = curtainHeight * .58;
+    const w = curtainEdge(y, progress, right);
+    const cord = Math.max(1.5, Math.min(3, curtainWidth / 420));
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.lineCap = "round";
+    for (const offset of [-cord * .8, cord * .8]) {
+        ctx.beginPath();
+        ctx.moveTo(-3, y + offset - 1);
+        ctx.quadraticCurveTo(w * .50, y + offset + 2, w + 1, y + offset - 1);
+        ctx.strokeStyle = "#5c310d";
+        ctx.lineWidth = cord + 1.4;
+        ctx.stroke();
+        ctx.strokeStyle = "#c49b58";
+        ctx.lineWidth = cord;
+        ctx.stroke();
+        ctx.strokeStyle = "#f2d79c";
+        ctx.lineWidth = .65;
+        ctx.stroke();
+    }
+    // Gold cord curves into a small hanging end alongside the wrapped fabric.
+    const x = w * .88;
+    const drop = Math.min(25, Math.max(10, curtainHeight * .027));
+    ctx.beginPath();
+    ctx.moveTo(x, y + 2);
+    ctx.quadraticCurveTo(x + cord * 2, y + drop * .45, x + cord, y + drop);
+    ctx.strokeStyle = "#b78b43";
+    ctx.lineWidth = Math.max(1.2, cord * .85);
+    ctx.stroke();
+    ctx.fillStyle = "#c49b58";
+    ctx.beginPath();
+    ctx.ellipse(x + cord, y + drop + cord, cord * .95, cord * 1.6, 0, 0, Math.PI*2);
+    ctx.fill();
+    ctx.restore();
+}
+
+function drawCurtainPanel(ctx, progress, right) {
+    ctx.save();
+    if (right) {
+        ctx.translate(curtainWidth, 0);
+        ctx.scale(-1, 1);
+    }
+    const h = curtainHeight;
+    const band = 2;
+    const edge = (y) => curtainEdge(y, progress, right);
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(edge(0), 0);
+    for (let y = band; y < h; y += band) ctx.lineTo(edge(y), y);
+    ctx.lineTo(edge(h), h);
+    ctx.lineTo(0, h);
+    ctx.closePath();
+
+    if (progress > 0) {
+        ctx.save();
+        ctx.fillStyle = "#540015";
+        ctx.shadowColor = "rgba(44, 12, 15, .25)";
+        ctx.shadowBlur = 12 * curtainPixelRatio;
+        ctx.shadowOffsetX = 3 * curtainPixelRatio;
+        ctx.fill();
+        ctx.restore();
+    }
+    ctx.save();
+    ctx.clip();
+    const iw = curtainTexture.naturalWidth, ih = curtainTexture.naturalHeight;
+    for (let y = 0; y < h; y += band) {
+        const height = Math.min(band + .8, h - y);
+        const width = Math.max(edge(y), edge(y + height)) + .7;
+        ctx.drawImage(curtainTexture, 0, y / h * ih, iw, height / h * ih,
+                      0, y, width, height);
+    }
+    ctx.restore();
+    drawTieback(ctx, right, progress);
+    ctx.restore();
+}
+
+function paintCurtains() {
+    if (!curtainTextureReady || !curtainContext || !curtainWidth || !curtainHeight) return;
+    const ctx = curtainContext;
+    ctx.setTransform(curtainPixelRatio, 0, 0, curtainPixelRatio, 0, 0);
+    ctx.clearRect(0, 0, curtainWidth, curtainHeight);
+    drawCurtainPanel(ctx, curtainProgress, false);
+    drawCurtainPanel(ctx, curtainProgress, true);
+}
+
+function sizeCurtains() {
+    curtainWidth = curtainIntro.clientWidth;
+    curtainHeight = curtainIntro.clientHeight;
+    curtainPixelRatio = Math.min(window.devicePixelRatio || 1, 1.5);
+    curtainCanvas.width = Math.max(1, Math.round(curtainWidth * curtainPixelRatio));
+    curtainCanvas.height = Math.max(1, Math.round(curtainHeight * curtainPixelRatio));
+    paintCurtains();
+}
+
+curtainTexture.onload = () => {
+    if (!curtainContext) return;
+    curtainTextureReady = true;
+    sizeCurtains();
+    curtainIntro.classList.add("is-animated");
+};
+curtainTexture.src = "curtain-velvet.webp";
+window.addEventListener("resize", sizeCurtains, { passive: true });
+
 function openCurtains() {
-    const intro = document.getElementById(
-        "curtain-intro"
-    );
+    if (curtainStarted) return;
+    curtainStarted = true;
+    curtainIntro.classList.add("opened");
+    curtainButton.disabled = true;
+    curtainButton.blur();
 
-    intro.classList.add("opened");
+    function finish() {
+        curtainProgress = 1;
+        paintCurtains();
+        curtainButton.hidden = true;
+        curtainIntro.classList.add("settled");
+    }
 
-    setTimeout(() => {
-        intro.style.display = "none";
-    }, 2300);
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        finish();
+        return;
+    }
+
+    let start;
+    function frame(now) {
+        if (start === undefined) start = now;
+        curtainProgress = clamp01((now - start) / curtainDuration);
+        paintCurtains();
+        if (curtainProgress < 1) requestAnimationFrame(frame);
+        else finish();
+    }
+    requestAnimationFrame(frame);
 }
 
         const targetDate = new Date(2027, 1, 15, 0, 0, 0);
