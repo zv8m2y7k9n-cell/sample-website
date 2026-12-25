@@ -34,6 +34,18 @@
 .travel-footnote{margin-top:19px;font-size:13px!important;line-height:1.6;color:#e4dfd0}
 .travel-footnote a{text-decoration:underline;text-underline-offset:3px;color:#f8f3ea}
 @media(max-width:720px){.travel-guide{margin-top:32px;padding-top:27px}.travel-heading{display:block;margin-bottom:19px}.travel-heading p{margin-top:9px}.travel-grid{grid-template-columns:1fr;gap:0}.travel-option{padding:20px 0;gap:12px}.travel-option h4{font-size:27px}.travel-time{font-size:13px}.travel-footnote{font-size:13px!important}}
+
+.travel-picker{display:flex;align-items:center;flex-wrap:wrap;gap:13px}
+.travel-picker h3{margin:0}
+.travel-select-wrap{position:relative;display:inline-flex;align-items:center;min-width:154px}
+.travel-select-wrap::after{content:"";pointer-events:none;position:absolute;right:17px;top:50%;width:9px;height:9px;border-right:1.5px solid #f5e7c8;border-bottom:1.5px solid #f5e7c8;transform:translateY(-70%) rotate(45deg)}
+#departure-city{appearance:none;-webkit-appearance:none;font-family:var(--serif);font-size:clamp(27px,3.1vw,38px);font-weight:500;line-height:1.2;color:#f8f3ea;background:#4c5847;border:1px solid #b1a788;border-radius:3px;padding:9px 42px 9px 16px;cursor:pointer;min-height:50px;width:100%}
+#departure-city:hover{background:#576450}
+#departure-city:focus-visible{outline:2px solid #ead7ad;outline-offset:4px}
+#departure-city option{color:#292b26;background:#f8f3ea;font-family:var(--sans);font-size:16px}
+.travel-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;clip:rect(0,0,0,0);overflow:hidden;white-space:nowrap;border:0}
+.travel-grid[hidden]{display:none!important}
+@media(max-width:720px){.travel-picker{gap:10px 12px;align-items:start}.travel-select-wrap{min-width:126px}#departure-city{font-size:29px;padding:8px 37px 8px 12px;min-height:47px}.travel-heading p{margin-top:12px}.travel-select-wrap::after{right:15px}}
 </style>
 </head>
 <body>
@@ -89,8 +101,12 @@
 <div class="venue-note"><h3>Good to know</h3><ul class="venue-notes"><li><svg class="icon"><use href="#i-car"/></svg><div><strong>Airport transfers</strong><p>Sample pickup arrangements will be shared by the organising team.</p></div></li><li><svg class="icon"><use href="#i-key"/></svg><div><strong>Your room</strong><p>The welcome desk will help you with check-in and room allocation.</p></div></li><li><svg class="icon"><use href="#i-chat"/></svg><div><strong>Need a hand?</strong><p>Wedding concierge contact details will be added here before the weekend.</p></div></li></ul></div>
 </div>
 <div class="wrap travel-guide" id="travel">
-  <div class="travel-heading"><h3>Getting here from Delhi</h3><p>Four ways to travel to Ramnagar, Uttarakhand. Choose what works best for your journey.</p></div>
-  <div class="travel-grid">
+  <div class="travel-heading">
+    <div class="travel-picker"><h3>Getting here from</h3><label class="travel-sr-only" for="departure-city">Departure city</label><div class="travel-select-wrap"><select id="departure-city" name="departure-city" aria-controls="travel-results"><option value="delhi" selected>Delhi</option><option value="lucknow">Lucknow</option><option value="ranchi">Ranchi</option></select></div></div>
+    <p id="travel-summary" aria-live="polite">Four ways to reach Ramnagar from Delhi.</p>
+  </div>
+  <div id="travel-results">
+  <div class="travel-grid" data-departure="delhi">
     <article class="travel-option">
       <svg class="icon" aria-hidden="true"><use href="#i-car"/></svg>
       <div><div class="travel-mode"><h4>By car or taxi</h4><span class="travel-time">5½–7 hours</span></div><p class="travel-route">Delhi → Hapur → Moradabad → Kashipur → Ramnagar</p><p>Approx. 240–260 km. A comfortable door-to-door option for families and groups, especially with wedding luggage.</p><a class="travel-link" href="https://www.google.com/maps/dir/?api=1&amp;origin=New+Delhi%2C+India&amp;destination=Ramnagar%2C+Uttarakhand%2C+India&amp;travelmode=driving" target="_blank" rel="noopener">View driving route</a></div>
@@ -108,7 +124,44 @@
       <div><div class="travel-mode"><h4>By bus</h4><span class="travel-time">Approx. 7–8 hours</span></div><p class="travel-route">Anand Vihar ISBT → Ramnagar bus stand</p><p>A budget-friendly alternative. Check direct Uttarakhand Transport Corporation services and arrange a local cab on arrival.</p><a class="travel-link" href="https://utconline.uk.gov.in/" target="_blank" rel="noopener">Check bus services</a></div>
     </article>
   </div>
-  <p class="travel-footnote">Times are estimates to Ramnagar and exclude final venue transfers unless stated. Check your chosen travel date before booking, and allow extra time for traffic or delays. Travel reference: <a href="https://nainital.nic.in/corbett-tiger-reserve/" target="_blank" rel="noopener">District Nainital</a>. Final wedding transport and pickup information will be shared by the organising team.</p>
+  <div class="travel-grid" data-departure="lucknow" hidden>
+    <article class="travel-option">
+      <svg class="icon" aria-hidden="true"><use href="#i-car"/></svg>
+      <div><div class="travel-mode"><h4>By car or taxi</h4><span class="travel-time">7–9½ hours</span></div><p class="travel-route">Lucknow → Bareilly → Rampur → Kashipur → Ramnagar</p><p>Approx. 400–430 km. A direct road journey is convenient for a family or group travelling together.</p><a class="travel-link" href="https://www.google.com/maps/dir/?api=1&amp;origin=Lucknow%2C+India&amp;destination=Ramnagar%2C+Uttarakhand%2C+India&amp;travelmode=driving" target="_blank" rel="noopener">View driving route</a></div>
+    </article>
+    <article class="travel-option">
+      <svg class="icon" aria-hidden="true"><use href="#i-train"/></svg>
+      <div><div class="travel-mode"><h4>By train</h4><span class="travel-time">Approx. 7–10 hours with a change</span></div><p class="travel-route">Lucknow (LKO/LJN) → Moradabad (MB) → Ramnagar (RMR)</p><p>Change at Moradabad or Bareilly, depending on your train. Another option is a train to Kathgodam (KGM) followed by a cab of roughly 1½–2 hours.</p><a class="travel-link" href="https://www.irctc.co.in/nget/train-search" target="_blank" rel="noopener">Check trains on IRCTC</a></div>
+    </article>
+    <article class="travel-option">
+      <svg class="icon" aria-hidden="true"><use href="#i-plane"/></svg>
+      <div><div class="travel-mode"><h4>By connecting flight</h4><span class="travel-time">Approx. 4+ hrs flight itinerary + 2 hrs by car</span></div><p class="travel-route">Lucknow (LKO) → Delhi area → Pantnagar (PGH) → Ramnagar</p><p>Check connecting flights to Pantnagar, then take a taxi. No nonstop service is currently listed; layovers and baggage time vary.</p><a class="travel-link" href="https://www.goindigo.in/domestic-flights/lucknow-to-pantnagar-flights.html" target="_blank" rel="noopener">Check flights</a></div>
+    </article>
+    <article class="travel-option">
+      <svg class="icon" aria-hidden="true"><use href="#i-bus"/></svg>
+      <div><div class="travel-mode"><h4>By bus + taxi</h4><span class="travel-time">Approx. 9–11 hours</span></div><p class="travel-route">Lucknow → Haldwani → Ramnagar</p><p>Look for services to Haldwani and arrange a taxi or local bus for the final leg. Confirm boarding and drop-off locations.</p><a class="travel-link" href="https://utconline.uk.gov.in/" target="_blank" rel="noopener">Check bus services</a></div>
+    </article>
+  </div>
+  <div class="travel-grid" data-departure="ranchi" hidden>
+    <article class="travel-option">
+      <svg class="icon" aria-hidden="true"><use href="#i-plane"/></svg>
+      <div><div class="travel-mode"><h4>Flight + road</h4><span class="travel-time">Approx. 2 hrs flight + 5½–7 hrs by car</span></div><p class="travel-route">Ranchi (IXR) → Delhi (DEL) → Ramnagar</p><p>Fly nonstop to Delhi, then take a pre-booked car or taxi to Ramnagar. Allow time for airport formalities and baggage collection.</p><a class="travel-link" href="https://www.goindigo.in/domestic-flights/ranchi-to-delhi-flights.html" target="_blank" rel="noopener">Check Ranchi–Delhi flights</a></div>
+    </article>
+    <article class="travel-option">
+      <svg class="icon" aria-hidden="true"><use href="#i-plane"/></svg>
+      <div><div class="travel-mode"><h4>Connecting flight + taxi</h4><span class="travel-time">Approx. 3+ hrs flight time + 2 hrs by car</span></div><p class="travel-route">Ranchi (IXR) → Delhi (DEL) → Pantnagar (PGH) → Ramnagar</p><p>If flight timings align, connect in Delhi to Pantnagar, then take a taxi. Allow for layovers, airport time and transfers; no nonstop flight is currently listed.</p><a class="travel-link" href="https://www.goindigo.in/" target="_blank" rel="noopener">Check flights to Pantnagar</a></div>
+    </article>
+    <article class="travel-option">
+      <svg class="icon" aria-hidden="true"><use href="#i-train"/></svg>
+      <div><div class="travel-mode"><h4>By train</h4><span class="travel-time">Approx. 22–25 hours in trains, plus transfer time</span></div><p class="travel-route">Ranchi (RNC) → New Delhi (NDLS) → Ramnagar (RMR)</p><p>Take a Ranchi–Delhi train, such as a Rajdhani service, then a Delhi-to-Ramnagar train or taxi. Allow generous connection time and check station changes.</p><a class="travel-link" href="https://www.irctc.co.in/nget/train-search" target="_blank" rel="noopener">Check trains on IRCTC</a></div>
+    </article>
+    <article class="travel-option">
+      <svg class="icon" aria-hidden="true"><use href="#i-car"/></svg>
+      <div><div class="travel-mode"><h4>By car</h4><span class="travel-time">Approx. 1,080 km · plan 2 days</span></div><p class="travel-route">Ranchi → Uttar Pradesh → Ramnagar</p><p>A long road trip best split with an overnight stop. Check current directions and allow ample rest breaks.</p><a class="travel-link" href="https://www.google.com/maps/dir/?api=1&amp;origin=Ranchi%2C+India&amp;destination=Ramnagar%2C+Uttarakhand%2C+India&amp;travelmode=driving" target="_blank" rel="noopener">View driving route</a></div>
+    </article>
+  </div>
+  </div>
+  <p class="travel-footnote">Times are planning estimates to Ramnagar, not live schedules. Airport check-in, rail connections, layovers and final venue transfers may add time. Check your travel date before booking. Travel reference: <a href="https://nainital.nic.in/corbett-tiger-reserve/" target="_blank" rel="noopener">District Nainital</a>. Final wedding transport and pickup information will be shared by the organising team.</p>
 </div>
 </section>
 <section class="section letters" id="letters"><div class="wrap letter-grid">
@@ -152,6 +205,18 @@ document.querySelectorAll('[data-demo]').forEach(b=>b.addEventListener('click',(
 document.getElementById('hashtag').addEventListener('click',async()=>{const value='#AaravMeeraForever';try{await navigator.clipboard.writeText(value);toast('Wedding hashtag copied.')}catch(e){toast('Wedding hashtag: '+value)}});
 document.getElementById('calendar').addEventListener('click',()=>{const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Wedding Concept//Guest Guide//EN','CALSCALE:GREGORIAN','BEGIN:VEVENT','UID:demo-wedding-20270219@wedding-concept.invalid','DTSTAMP:20261225T000000Z','DTSTART;VALUE=DATE:20270219','DTEND;VALUE=DATE:20270222','SUMMARY:Aarav & Meera Wedding Weekend (sample)','LOCATION:Ramnagar\\, Uttarakhand\\, India','DESCRIPTION:Illustrative wedding weekend; details to be confirmed.','END:VEVENT','END:VCALENDAR'].join('\r\n');const url=URL.createObjectURL(new Blob([ics],{type:'text/calendar;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='wedding-weekend.ics';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('Sample calendar invitation downloaded.')});
 const navLinks=[...document.querySelectorAll('.desktop-nav a,.mobile-nav a')];function highlight(){let current='home';for(const id of ['schedule','venue','letters','memories','updates']){if(document.getElementById(id).getBoundingClientRect().top<130)current=id}navLinks.forEach(a=>{const active=a.hash==='#'+current||(current==='letters'&&a.closest('.mobile-nav')&&a.hash==='#memories');a.classList.toggle('active',Boolean(active));if(active)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')})}window.addEventListener('scroll',highlight,{passive:true});highlight();
+
+const departureCity=document.getElementById('departure-city');
+const travelSummary=document.getElementById('travel-summary');
+const departurePanels=[...document.querySelectorAll('#travel-results [data-departure]')];
+function updateTravelOptions(){
+  const city=departureCity.value;
+  departurePanels.forEach(panel=>{panel.hidden=panel.dataset.departure!==city});
+  const labels={delhi:'Four ways to reach Ramnagar from Delhi.',lucknow:'Road, rail, connecting flights and bus options from Lucknow.',ranchi:'Flight, train and long-distance road options from Ranchi.'};
+  travelSummary.textContent=labels[city]||labels.delhi;
+}
+departureCity.addEventListener('change',updateTravelOptions);
+updateTravelOptions();
 </script>
 </body>
 </html>
