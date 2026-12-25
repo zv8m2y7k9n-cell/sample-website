@@ -184,18 +184,20 @@
 
         .logo {
             display: block;
-    width: 150px;
-    max-width: 40vw;
-    height: auto;
-    margin: 0 auto 25px auto;
-    align-self: center;
-    mix-blend-mode: multiply;
+            width: 150px;
+            max-width: 40vw;
+            aspect-ratio: 1 / 1;
+            flex: 0 0 auto;
+            margin: 0 auto 25px auto;
+            align-self: center;
+            /* The source PNG has a white matte. Blend it against the cream
+               within this element, independently of curtain/canvas layers. */
+            background: #F8F1E7 url("logo.png?v=2") center / contain no-repeat;
+            background-blend-mode: multiply;
         }
         .container {
             position: relative;
-            /* Keep the logo's multiply blend in the page stacking context.
-               The settled curtains are earlier in the DOM at z-index: 0. */
-            z-index: auto;
+            z-index: 1;
             width: 100%;
     min-height: 100vh;
     padding: 25px 15px;
@@ -298,7 +300,7 @@
     <div class="container">
 
         <!-- Logo at top centre -->
-        <img src="logo.png" alt="Wedding Logo" class="logo">
+        <div class="logo" role="img" aria-label="Wedding Logo"></div>
 
         <!-- Text below logo -->
        
